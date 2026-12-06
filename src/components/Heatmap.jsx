@@ -2,17 +2,19 @@ import { simColor, simTextColor } from "../lib/palette.js";
 
 export default function Heatmap({ users, matrix }) {
   return (
-    <div className="heatmap" style={{ gridTemplateColumns: `84px repeat(${users.length}, minmax(0, 1fr))` }}>
-      <div className="hm-corner" />
-      {users.map((u) => (
-        <div key={`c-${u.name}`} className="hm-colhead">
-          {u.name}
-        </div>
-      ))}
+    <div className="heatmap-wrap">
+      <div className="heatmap" style={{ gridTemplateColumns: `84px repeat(${users.length}, minmax(0, 1fr))` }}>
+        <div className="hm-corner" />
+        {users.map((u) => (
+          <div key={`c-${u.name}`} className="hm-colhead">
+            {u.name}
+          </div>
+        ))}
 
-      {users.map((u, i) => (
-        <Row key={u.name} user={u} row={matrix[i]} users={users} i={i} />
-      ))}
+        {users.map((u, i) => (
+          <Row key={u.name} user={u} row={matrix[i]} users={users} i={i} />
+        ))}
+      </div>
     </div>
   );
 }
