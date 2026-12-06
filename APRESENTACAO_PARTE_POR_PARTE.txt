@@ -1,0 +1,205 @@
+================================================================================
+  APRESENTAÇÃO DO SITE — PARTE POR PARTE
+  Similaridade do Cosseno · tour guiado pela tela
+================================================================================
+
+Como abrir:
+    cd projeto_algoritmo
+    npm run dev        ->  abre http://localhost:5173/
+
+Este documento percorre o site NA ORDEM em que ele aparece na tela. Para cada
+parte há sempre três blocos:
+    O QUE VOCÊ VÊ .... o que está desenhado na tela
+    O QUE SIGNIFICA .. o conceito por trás
+    COMO EXPLICAR .... uma frase pronta para falar na apresentação
+
+
+================================================================================
+  MAPA GERAL DA TELA
+================================================================================
+A página tem um layout de "artigo acadêmico":
+
+    [ topo ]      barra colorida + título
+    [ esquerda ]  índice fixo (some no celular)
+    [ direita ]   5 seções numeradas, uma embaixo da outra
+    [ fim ]       rodapé com resumo
+
+Cores fixas do tema: preto (fundo), vermelho (atenção/erro),
+azul (informativo/neutro) e verde (positivo/correto).
+
+
+================================================================================
+  PARTE 1 — CABEÇALHO (masthead)
+================================================================================
+O QUE VOCÊ VÊ
+  - Uma linha fina no topo dividida em 3 cores: vermelho, azul e verde.
+  - Etiqueta pequena em maiúsculas: "ÁLGEBRA LINEAR · CIÊNCIA DA COMPUTAÇÃO · PRÁTICA".
+  - Título grande: "Similaridade do Cosseno" (a palavra Cosseno em itálico azul).
+  - Subtítulo em fonte serifada: comparar usuários pelas notas e por que uma
+    nota ausente não é zero.
+  - Linha de dados: "6 usuários · 8 filmes · escala 1–5 · recomendação por k-NN".
+
+O QUE SIGNIFICA
+  É a "capa": apresenta o tema e o tamanho do experimento antes de qualquer conta.
+
+COMO EXPLICAR
+  "Este é um projeto de Álgebra Linear que compara usuários de um serviço de
+   filmes; trabalhamos com 6 usuários e 8 filmes, notas de 1 a 5."
+
+
+================================================================================
+  PARTE 2 — ÍNDICE LATERAL (coluna esquerda)
+================================================================================
+O QUE VOCÊ VÊ
+  - Uma lista fixa: 01 Modelo vetorial · 02 Matriz de notas · 03 Comparador ·
+    04 Similaridades · 05 Recomendação.
+  - O item da seção que está na tela fica destacado (barra azul à esquerda).
+
+O QUE SIGNIFICA
+  É um sumário navegável. Clicar leva direto à seção (rolagem suave).
+
+COMO EXPLICAR
+  "O site está dividido em cinco etapas, do conceito até a aplicação."
+
+
+================================================================================
+  PARTE 3 — SEÇÃO 01: O MODELO VETORIAL
+================================================================================
+O QUE VOCÊ VÊ
+  - Um texto curto explicando que cada usuário é um VETOR de notas.
+  - Um quadro com a FÓRMULA da similaridade do cosseno (com fração):
+        sim(u,v) = (u · v) / (‖u‖ ‖v‖)
+  - Quatro cartõezinhos: u·v (produto interno), Σ (soma), ‖u‖ (norma) e o
+    intervalo "0…1".
+  - Um destaque (borda vermelha) intitulado "O cuidado com avaliações ausentes".
+
+O QUE SIGNIFICA
+  Define a base do trabalho: transformar gostos em geometria e explicar a fórmula.
+  O destaque vermelho já antecipa o ponto central: ausente ≠ zero.
+
+COMO EXPLICAR
+  "Cada usuário vira um ponto no espaço; a similaridade é o cosseno do ângulo
+   entre dois vetores — e ausente nunca é tratado como zero."
+
+
+================================================================================
+  PARTE 4 — SEÇÃO 02: MATRIZ DE AVALIAÇÕES
+================================================================================
+O QUE VOCÊ VÊ
+  - Uma tabela: 6 linhas (usuários) × 8 colunas (filmes).
+  - Células com número de 1 a 5, coloridas do vermelho (nota baixa) ao verde
+    (nota alta).
+  - Células com "—" no lugar da nota: são as avaliações AUSENTES.
+
+O QUE SIGNIFICA
+  É o dado bruto do problema. O "—" é a peça-chave: significa "não avaliou",
+  e NÃO "avaliou como zero".
+
+COMO EXPLICAR
+  "Aqui está o dado real. Os traços são notas que não existem — e é assim que
+   vamos tratá-los, sem virar zero."
+
+
+================================================================================
+  PARTE 5 — SEÇÃO 03: COMPARADOR PASSO A PASSO
+================================================================================
+Controles no topo da seção:
+  - Dois seletores: "Usuário A" e "Usuário B".
+  - Um interruptor (checkbox): "Comparar com o método ingênuo (ausentes = 0)".
+
+O QUE VOCÊ VÊ (e a ordem dos painéis)
+  5.1  Cartão do resultado principal
+       - O valor grande de sim(u,v) e uma barra de progresso.
+       - O cálculo aberto: u·v, ‖u‖, ‖v‖ e o resultado final.
+       - Aviso de quantas avaliações foram ignoradas por ausência e quantos
+         filmes em comum foram usados.
+  5.2  Painel "Detalhe do produto interno"
+       - Lista, filme por filme: nota de A × nota de B = parcela, e a soma Σ.
+  5.3  Painel "Dispersão das notas em comum"
+       - Gráfico de pontos: eixo X = nota de A, eixo Y = nota de B.
+       - Reta tracejada = concordância (y = x).
+       - Pontos verdes = concordam; vermelhos = discordam.
+  5.4  Painel "Método correto vs. Método ingênuo"
+       - Só aparece ao ligar o checkbox.
+       - Duas barras: azul (método correto) e vermelha (com zeros), e a
+         diferença entre elas.
+
+O QUE SIGNIFICA
+  Mostra a conta "aberta". O ponto alto é o contraste: ligar o método ingênuo
+  revela como o preenchimento com zero distorce o resultado.
+
+COMO EXPLICAR
+  "Escolha dois usuários e a conta aparece toda. Agora ligue o modo ingênuo:
+   Felipe × Carla sai de 0,997 para 0,42 — só por ter preenchido ausente com 0."
+  (Essa é a demonstração mais forte da apresentação.)
+
+
+================================================================================
+  PARTE 6 — SEÇÃO 04: SIMILARIDADES
+================================================================================
+O QUE VOCÊ VÊ
+  6.1  Mapa de calor (heatmap) 6×6
+       - Cada célula é a similaridade entre um par de usuários.
+       - Cor: azul = baixa, verde = alta.
+       - Diagonal = 1,00 (usuário comparado consigo mesmo).
+       - Célula "—" = par sem nenhum filme em comum.
+  6.2  Painel "Vizinhos mais próximos"
+       - Seletor de usuário.
+       - Gráfico de barras horizontais: quem é mais parecido, do topo para baixo
+         (a barra verde é o vizinho nº 1).
+
+O QUE SIGNIFICA
+  Dá a visão completa: todos contra todos (heatmap) e o ranking de um usuário
+  específico. Aqui os grupos aparecem: fãs de ação/ficção vs. drama.
+
+COMO EXPLICAR
+  "O mapa de calor mostra todos os pares de uma vez; dá para ver os blocos de
+   usuários com gosto parecido. O ranking lista os vizinhos mais próximos."
+
+
+================================================================================
+  PARTE 7 — SEÇÃO 05: RECOMENDAÇÃO POR VIZINHANÇA (k-NN)
+================================================================================
+O QUE VOCÊ VÊ
+  - Seletor "Recomendar para".
+  - Etiquetas (chips) com os 3 vizinhos usados e a similaridade de cada um.
+  - Lista de filmes previstos: nome do filme, nota estimada e uma barra.
+  - Abaixo de cada filme, os vizinhos que contribuíram (e com que nota).
+  - Rodapé explicando a fórmula da previsão.
+
+O QUE SIGNIFICA
+  É a aplicação prática: prever notas para filmes que o usuário ainda não viu,
+  usando a média das notas dos vizinhos ponderada pela similaridade.
+
+COMO EXPLICAR
+  "Para o Felipe, o sistema prevê Cidade de Deus com nota ~4,3, porque os
+   vizinhos parecidos deram 5. É recomendação baseada em similaridade."
+
+
+================================================================================
+  PARTE 8 — RODAPÉ
+================================================================================
+O QUE VOCÊ VÊ
+  - Três colunas: "Modelo", "Tratamento de ausentes" e "Aplicação".
+  - Uma linha final de assinatura do trabalho.
+
+O QUE SIGNIFICA
+  Fecha o raciocínio em três ideias: o que é um vetor, como tratamos ausentes e
+  para que serve (recomendação).
+
+COMO EXPLICAR
+  "Em resumo: modelo vetorial, ausentes tratados com cuidado e recomendação por
+   vizinhança."
+
+
+================================================================================
+  ORDEM SUGERIDA DE CLIQUE (para a demonstração ao vivo)
+================================================================================
+  1. Mostre a seção 02 (a matriz real, com os traços).
+  2. Vá à seção 01 e leia a fórmula em voz alta.
+  3. Na seção 03, escolha "Felipe" e "Carla" e mostre 0,997.
+  4. Ainda na 03, ligue o checkbox do método ingênuo -> 0,42. (momento-chave)
+  5. Passe pela seção 04: heatmap e ranking.
+  6. Termine na seção 05 com a recomendação do Felipe.
+
+================================================================================
