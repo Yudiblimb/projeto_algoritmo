@@ -441,7 +441,8 @@ select:focus { outline: none; border-color: var(--blue); }
 .bar-value { fill: var(--text); font-size: 12px; font-weight: 700; font-family: var(--mono); }
 
 /* ---------------- heatmap ---------------- */
-.heatmap { display: grid; gap: 6px; margin-top: 14px; }
+.heatmap-wrap { overflow-x: auto; padding-bottom: 4px; }
+.heatmap { display: grid; gap: 6px; margin-top: 14px; min-width: 440px; }
 .hm-corner { }
 .hm-colhead,
 .hm-rowhead {
