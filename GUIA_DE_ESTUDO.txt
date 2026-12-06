@@ -1,0 +1,301 @@
+================================================================================
+  GUIA DE ESTUDO — SIMILARIDADE DO COSSENO ENTRE USUÁRIOS
+  Prática de Álgebra Linear · Ciência da Computação
+================================================================================
+
+Este arquivo explica, parte por parte, TUDO o que aparece no site, para você
+estudar e apresentar com segurança. Leia na ordem: cada seção do site tem uma
+seção correspondente aqui.
+
+
+--------------------------------------------------------------------------------
+0) COMO RODAR O SITE (para a apresentação)
+--------------------------------------------------------------------------------
+O site é um projeto React (Vite). Para exibir:
+
+    cd projeto_algoritmo
+    npm install        (só na primeira vez)
+    npm run dev        (abre em http://localhost:5173)
+
+Para gerar a versão final (arquivos estáticos, ex.: para levar pen drive):
+
+    npm run build      (cria a pasta dist/)
+    npm run preview    (testa a versão de produção)
+
+Arquivos principais:
+  - index.html ............ página de entrada (só tem a <div id="root">)
+  - src/main.jsx .......... inicia o React
+  - src/App.jsx ........... monta as 5 seções do site
+  - src/data/dataset.js ... a MATRIZ de avaliações (os dados)
+  - src/lib/similarity.js . a MATEMÁTICA (cosseno, vizinhos, recomendação)
+  - src/components/ ....... cada bloco visual (matriz, gráficos, etc.)
+
+
+--------------------------------------------------------------------------------
+1) O MODELO VETORIAL  (seção "01 — Modelo vetorial" do site)
+--------------------------------------------------------------------------------
+IDEIA CENTRAL: representar cada usuário como um VETOR de números.
+
+  Ana = (5, 2, 3, 5, 4, 3, 2, 5)
+
+Cada posição do vetor é um FILME, e o número é a NOTA que a pessoa deu.
+  - Componente ....... cada nota individual (5, 2, 3, ...).
+  - Dimensão ......... quantos filmes = quantas componentes (aqui, 8).
+  - Norma ‖u‖ ........ o "comprimento" do vetor = √(soma dos quadrados).
+  - Produto interno u·v = soma dos produtos componente a componente.
+
+Assim, comparar pessoas vira comparar VETORES — um problema de geometria.
+Dois usuários parecidos apontam para a MESMA DIREÇÃO no espaço.
+
+
+--------------------------------------------------------------------------------
+2) SIMILARIDADE DO COSSENO  (o coração do trabalho)
+--------------------------------------------------------------------------------
+
+        sim(u, v) = (u · v) / (‖u‖ · ‖v‖) = cos(θ)
+
+  - u·v   = u₁v₁ + u₂v₂ + ... + uₙvₙ   (produto interno)
+  - ‖u‖   = √(u₁² + u₂² + ... + uₙ²)   (norma de u)
+  - θ     = ângulo entre os dois vetores
+
+POR QUE USAR COSSENO (e não a distância euclidiana)?
+  A distância euclidiana mede o quão LONGE estão os pontos e é sensível à
+  "escala" (quem dá notas altas em tudo fica longe de quem dá notas médias).
+  O cosseno mede a DIREÇÃO — ou seja, se os dois concordam no PADRÃO de gosto,
+  não importando se um é mais generoso que o outro nas notas.
+
+INTERPRETAÇÃO DO RESULTADO:
+  1  → mesmo sentido (usuários muito parecidos)
+  0  → perpendiculares (padrões sem relação)
+  Com notas positivas (1 a 5), o resultado fica no intervalo [0, 1].
+
+
+--------------------------------------------------------------------------------
+3) O CUIDADO COM AS AVALIAÇÕES AUSENTES  (o ponto que o professor vai cobrar)
+--------------------------------------------------------------------------------
+Um "—" na matriz significa NÃO AVALIOU (dado AUSENTE). NÃO é nota zero.
+
+O ERRO CLÁSSICO: preencher os ausentes com 0.
+  Por quê é errado? O 0 entra na norma ‖u‖ e no produto interno u·v.
+  - Ele AUMENTA a norma do vetor (soma quadrados que não deveriam existir).
+  - Ele faz o vetor "apontar" para uma direção que o usuário nunca expressou.
+  - Resultado: a similaridade CAI entre pessoas que concordam de verdade.
+
+A SOLUÇÃO (usada no site): calcular o cosseno SOMENTE sobre os filmes que
+AMBOS avaliaram — os "itens em comum" (co-rated items).
+  O zero deixa de ter papel de nota; o ausente simplesmente SAI da conta.
+
+EXEMPLO NUMÉRICO (decore este, é o mais forte da apresentação):
+  FELIPE × CARLA
+  - Método correto (itens em comum: Matrix, Inception, Interestelar):
+        Felipe = (4, 5, 5)   Carla = (2, 3, 3)
+        u·v = 4·2 + 5·3 + 5·3 = 8 + 15 + 15 = 38
+        ‖u‖ = √(16+25+25) = √66 ≈ 8,124
+        ‖v‖ = √(4+9+9)    = √22 ≈ 4,690
+        sim = 38 / (8,124 · 4,690) ≈ 0,997   → quase idênticos!
+
+  - Método ingênuo (preenchendo ausentes com 0):
+        Felipe = (4,0,0,5,0,0,0,5)   Carla = (2,5,4,3,3,5,5,3)
+        u·v = 4·2 + 5·3 + 5·3 = 38
+        ‖u‖ = √66 ≈ 8,124
+        ‖v‖ = √(4+25+16+9+9+25+25+9) = √122 ≈ 11,045
+        sim = 38 / (8,124 · 11,045) ≈ 0,42
+
+  Ou seja: 0,997  vs  0,42.  O zero derrubou a similaridade em ~0,58!
+  Isso acontece porque a norma da Carla "inflou" com filmes que o Felipe nunca viu.
+
+CUIDADO EXTRA (cite na apresentação): sobreposição pequena é frágil.
+  Ex.: Diego e Bruno têm SÓ 1 filme em comum (Pulp Fiction: 2 × 5) e a
+  similaridade dá 1,0 — mas com 1 único ponto isso é pouco confiável.
+  Boa prática: exigir um número mínimo de itens em comum.
+
+
+--------------------------------------------------------------------------------
+4) A MATRIZ DE AVALIAÇÕES  (seção "02 — Matriz de avaliações")
+--------------------------------------------------------------------------------
+É a tabela ao vivo: 6 usuários (linhas) × 8 filmes (colunas).
+
+  - Célula com número  = nota de 1 a 5 (cores do vermelho ao verde).
+  - Célula com "—"      = avaliação AUSENTE (não é zero!).
+
+Ordem das colunas: Matrix, Titanic, Toy Story, Inception, Pulp Fiction,
+                   Cidade de Deus, O Auto da Compadecida, Interestelar.
+
+A matriz completa (para consulta):
+
+  Usuário   Matrix Titanic ToyStory Inception Pulp Fiction CidadeDeus Auto Interestelar
+  Ana        5      2       3        5          4             3        2      5
+  Bruno      5      —       —        5          5             4        —      4
+  Carla      2      5       4        3          3             5        5      3
+  Diego      —      3       5       —          2            —        5      —
+  Eduarda    3      —       —        4         —             5        5      4
+  Felipe     4      —       —        5         —            —       —      5
+
+("—" = ausente.)
+
+Perfis (para explicar os agrupamentos):
+  - Ana ....... gosta de ação/ficção (Matrix, Inception, Interestelar).
+  - Bruno ..... ação/ficção também, viu menos filmes.
+  - Carla ..... romance/drama, gostos variados.
+  - Diego ..... animação/família.
+  - Eduarda ... drama brasileiro e ficção.
+  - Felipe .... ficção científica, viu pouquíssimos filmes.
+
+
+--------------------------------------------------------------------------------
+5) O COMPARADOR PASSO A PASSO  (seção "03 — Comparador")
+--------------------------------------------------------------------------------
+Controles:
+  - Usuário A e Usuário B: escolha dois vetores para comparar.
+  - Checkbox "Comparar com o método ingênuo": liga/desliga a versão com zeros.
+
+O que o painel mostra:
+  1) Cartão principal: o valor de sim(u,v) e o cálculo aberto:
+        u · v  (produto interno)
+        ‖u‖ e ‖v‖ (normas)
+        resultado = u·v / (‖u‖‖v‖)
+  2) "Detalhe do produto interno": lista, filme por filme, quanto cada item em
+     comum contribuiu (nota de A × nota de B = produto) e o somatório.
+  3) GRÁFICO DE DISPERSÃO: cada ponto é um filme em comum, com eixo X = nota de
+     A e eixo Y = nota de B. A reta tracejada é a "concordância" (y = x).
+       - Pontos SOBRE a reta → notas iguais → usuários parecidos.
+       - Pontos LONGE da reta → discordância.
+       - Cor dos pontos: verde = concordam, vermelho = discordam muito.
+  4) Ao ligar o "método ingênuo": aparece um gráfico de barras comparando o
+     valor CORRETO (azul) com o INGÊNUO (vermelho), e a diferença entre eles.
+
+Exemplos prontos para citar:
+  - Felipe × Carla → correto 0,997  vs  ingênuo 0,42  (grande distorção).
+  - Ana × Bruno    → 0,986 (ambos gostam de ação/ficção).
+  - Ana × Carla    → 0,829 (gostos bem diferentes).
+  - Diego × Bruno  → 1,000 com apenas 1 filme em comum (reliability baixa).
+  - Felipe × Diego → indefinido (0/0), pois não têm NENHUM filme em comum.
+
+
+--------------------------------------------------------------------------------
+6) A MATRIZ DE SIMILARIDADES  (seção "04 — Similaridades")
+--------------------------------------------------------------------------------
+  6.1 HEATMAP (mapa de calor):
+      - Grade 6×6 com a similaridade entre TODOS os pares, sempre por itens em
+        comum.
+      - Cor: azul = baixa similaridade, verde = alta similaridade.
+      - Diagonal = 1,00 (cada usuário é idêntico a si mesmo).
+      - Célula "—" = par sem filmes em comum (similaridade indefinida).
+      Passe o mouse para ver o valor exato.
+
+  6.2 RANKING "vizinhos mais próximos":
+      - Escolha um usuário e veja quem são os mais parecidos, em barras.
+      - A barra verde é o vizinho nº 1 (o mais similar).
+      - É exatamente essa lista que alimenta o sistema de recomendação.
+
+
+--------------------------------------------------------------------------------
+7) RECOMENDAÇÃO POR VIZINHANÇA (k-NN)  (seção "05 — Recomendação")
+--------------------------------------------------------------------------------
+IDEIA: se alguém parecido gostou de um filme, provavelmente você também vai gostar.
+
+Para prever a nota de um filme que o usuário-alvo NÃO avaliou, usamos os k
+vizinhos mais similares (aqui, k = 3) e a média das notas PONDERADA pela
+similaridade:
+
+              Σ (similaridade(vizinho) × nota(vizinho))
+  previsão = --------------------------------------------
+                    Σ (similaridade(vizinho))
+
+  Somamos apenas sobre os vizinhos que REALMENTE assistiram ao filme.
+
+EXEMPLO (alvo = Felipe; vizinhos = Eduarda 0,9996 · Carla 0,9972 · Ana 0,9949):
+  - "Cidade de Deus":
+        num = 0,9996·5 + 0,9972·5 + 0,9949·3 ≈ 12,97
+        den = 0,9996 + 0,9972 + 0,9949     ≈ 2,99
+        previsão ≈ 4,33   → forte recomendação!
+  - "O Auto da Compadecida": previsão ≈ 4,00.
+
+O site mostra a lista de filmes previstos (com barra e a nota estimada) e, embaixo
+de cada um, quais vizinhos contribuíram e com qual nota.
+
+
+--------------------------------------------------------------------------------
+8) NÚMEROS PRINCIPAIS (tabela para citar de memória)
+--------------------------------------------------------------------------------
+  Similaridade CORRETA entre alguns pares:
+    Eduarda × Felipe ....... 0,9996
+    Felipe  × Carla ........ 0,9972
+    Ana     × Felipe ....... 0,9949
+    Ana     × Bruno ........ 0,9861
+    Bruno   × Eduarda ...... 0,9650
+    Diego   × Carla ........ 0,9600
+    Ana     × Carla ........ 0,8287
+    Ana     × Eduarda ...... 0,8940
+
+  Efeito do preenchimento com zero:
+    Felipe × Carla: 0,997 (correto)  →  0,42 (ingênuo)   [queda de ~0,58]
+
+  Casos-limite:
+    Diego × Bruno: 1,000 com 1 único item em comum (pouco confiável).
+    Felipe × Diego: indefinido (0/0) — nenhum filme em comum.
+
+
+--------------------------------------------------------------------------------
+9) ROTEIRO DE APRESENTAÇÃO (sugestão de fala, ~5–7 min)
+--------------------------------------------------------------------------------
+  1. MOTIVAÇÃO: "Como um site sabe qual filme recomendar para você? Comparando
+     seu gosto com o de pessoas parecidas. Vamos transformar isso em Álgebra
+     Linear."
+  2. MODELO: "Cada usuário vira um vetor de notas." Mostre a matriz (seção 02).
+  3. MÉTRICA: explique a fórmula do cosseno (seção 01) e por que usar ângulo e
+     não distância.
+  4. O GRANDE PONTO: "Dado ausente não é nota zero." Demonstre no comparador
+     (seção 03): Felipe × Carla muda de 0,997 para 0,42. Ligue o checkbox.
+  5. RESULTADOS: mostre o heatmap e o ranking (seção 04), destacando os grupos
+     (ação/ficção vs drama).
+  6. APLICAÇÃO: mostre a recomendação do Felipe (seção 05) — Cidade de Deus ~4,3.
+  7. CONCLUSÃO: "O cosseno, calculado sobre itens em comum, é a base de sistemas
+     de recomendação; tratá-lo com cuidado evita recomendações erradas."
+
+
+--------------------------------------------------------------------------------
+10) PERGUNTAS PROVÁVEIS DO PROFESSOR (e respostas curtas)
+--------------------------------------------------------------------------------
+  P: Por que usar cosseno e não distância euclidiana?
+  R: Porque o cosseno mede o padrão (direção) e é insensível à "escala" das
+     notas; a distância penalizaria quem é simplesmente mais generoso nas notas.
+
+  P: O que acontece se eu preencher os ausentes com zero?
+  R: A norma do vetor infla e a similaridade cai artificialmente; mostrei
+     Felipe × Carla: 0,997 vira 0,42.
+
+  P: Dois usuários com um único filme em comum e mesma nota dão similaridade 1?
+  R: Sim — e por isso é frágil. Precisamos de um número mínimo de itens em comum.
+
+  P: Quando a similaridade é indefinida?
+  R: Quando não há nenhum filme em comum → 0/0 → indefinida (ex.: Felipe × Diego).
+
+  P: De onde vem a previsão de nota na recomendação?
+  R: Média das notas dos k vizinhos mais similares, ponderada pela similaridade,
+     considerando só quem assistiu ao filme.
+
+  P: O que representa cada componente do vetor?
+  R: A nota que o usuário deu a um filme específico (uma dimensão por filme).
+
+  P: Por que o resultado fica entre 0 e 1 aquí?
+  R: Porque todas as notas são positivas (1 a 5); o ângulo fica entre 0° e 90°,
+     então o cosseno fica entre 0 e 1.
+
+
+--------------------------------------------------------------------------------
+11) GLOSSÁRIO RÁPIDO
+--------------------------------------------------------------------------------
+  Vetor ............... lista ordenada de números (as notas de um usuário).
+  Componente .......... cada número do vetor (a nota de um filme).
+  Produto interno (u·v) soma dos produtos das componentes correspondentes.
+  Norma (‖u‖) ......... comprimento do vetor = √(soma dos quadrados).
+  Cosseno ............. u·v / (‖u‖‖v‖); mede o ângulo entre vetores.
+  Item em comum ....... filme avaliado pelos dois usuários (co-rated).
+  k-NN ................ k vizinhos mais similares (k-nearest neighbors).
+  Heatmap ............. mapa de calor; cor representa a similaridade.
+  Dado ausente ........ nota que não existe ("—"); nunca tratar como zero.
+
+================================================================================
+  Fim do guia. Bons estudos e boa apresentação!
+================================================================================
