@@ -350,6 +350,34 @@ select:focus { outline: none; border-color: var(--blue); }
 }
 .switch input { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
 
+/* seletor segmentado de métrica */
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel-2);
+}
+.seg-btn {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.seg-btn:last-child { border-right: 0; }
+.seg-btn:hover { color: var(--text); }
+.seg-btn.is-active {
+  background: rgba(76, 141, 255, 0.14);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(76, 141, 255, 0.55);
+}
+
 /* ---------------- panels / grid ---------------- */
 .grid-2 {
   display: grid;
@@ -397,6 +425,9 @@ select:focus { outline: none; border-color: var(--blue); }
   color: var(--muted);
 }
 .tone-red .tag { color: var(--red); border-color: rgba(229, 72, 77, 0.4); }
+.tag-top { color: var(--green); border-color: rgba(63, 185, 80, 0.45); margin-right: 8px; }
+.metric-panel.tone-blue .panel-title { color: var(--blue); }
+.metric-panel.tone-red .panel-title { color: var(--red); }
 .simvalue { font-family: var(--mono); font-size: 44px; font-weight: 700; line-height: 1; margin: 10px 0 8px; }
 .tone-red .simvalue { color: var(--red); }
 .simtrack { height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; margin-bottom: 12px; }

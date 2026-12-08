@@ -56,7 +56,7 @@ export default function App() {
             id="recomendacao"
             number="05"
             title="Recomendação por vizinhança"
-            lead="Usando os vizinhos mais similares para prever notas ainda não dadas."
+            lead="Previsão de notas por vizinhança — comparando o cosseno com a distância euclidiana."
           >
             <Recommendations users={USERS} movies={MOVIES} />
           </Section>

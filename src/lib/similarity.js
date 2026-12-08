@@ -43,20 +43,51 @@ export function zeroFill(a, b) {
   return na === 0 || nb === 0 ? null : dot / (Math.sqrt(na) * Math.sqrt(nb));
 }
 
+/**
+ * Distância euclidiana usando SOMENTE os itens avaliados por ambos.
+ * d(u, v) = sqrt( Σ (ra - rb)² ). Quanto MENOR a distância, mais parecidos.
+ * Convertida em similaridade por sim = 1 / (1 + d): d = 0 → sim = 1,
+ * distâncias grandes → sim tende a 0. Assim fica comparável ao cosseno.
+ */
+export function coRatedEuclid(a, b) {
+  let sq = 0; // acumula Σ (ra - rb)²
+  const common = [];
+  for (let i = 0; i < a.length; i++) {
+    const ra = a[i];
+    const rb = b[i];
+    if (ra !== null && rb !== null) {
+      const diff = ra - rb;
+      sq += diff * diff;
+      common.push({ index: i, ra, rb, diff, prod: diff * diff });
+    }
+  }
+  if (common.length === 0) return { sim: null, dist: null, common, n: 0 };
+  const dist = Math.sqrt(sq);
+  return { sim: 1 / (1 + dist), dist, common, n: common.length };
+}
+
+/** Escolhe a métrica de pareamento entre dois usuários. */
+function pairwise(a, b, metric) {
+  return metric === "euclidean" ? coRatedEuclid(a, b) : coRated(a, b);
+}
+
 /** Matriz quadrada de similaridades (co-rated) entre todos os usuários. */
-export function similarityMatrix(users) {
+export function similarityMatrix(users, metric = "cosine") {
   return users.map((u) =>
-    users.map((v) => (u === v ? null : coRated(u.ratings, v.ratings).sim))
+    users.map((v) => (u === v ? null : pairwise(u.ratings, v.ratings, metric).sim))
   );
 }
 
 /** Vizinhança ordenada de um usuário (excluindo ele mesmo). */
-export function neighborsOf(targetIndex, users) {
+export function neighborsOf(targetIndex, users, metric = "cosine") {
   return users
     .map((u, i) => ({
       index: i,
       name: u.name,
-      sim: i === targetIndex ? null : coRated(users[targetIndex].ratings, u.ratings).sim,
+      sim:
+        i === targetIndex
+          ? null
+          : pairwise(users[targetIndex].ratings, u.ratings, metric).sim,
     }))
     .filter((x) => x.sim !== null)
     .sort((x, y) => y.sim - x.sim);
@@ -67,9 +98,9 @@ export function neighborsOf(targetIndex, users) {
  * nota como média das notas dos vizinhos mais similares, ponderada pela
  * similaridade. Ignora vizinhos de similaridade não positiva.
  */
-export function recommend(targetIndex, users, movies, k = 3) {
+export function recommend(targetIndex, users, movies, k = 3, metric = "cosine") {
   const target = users[targetIndex];
-  const neighbors = neighborsOf(targetIndex, users)
+  const neighbors = neighborsOf(targetIndex, users, metric)
     .filter((x) => x.sim > 0)
     .slice(0, k);
 
